@@ -30,7 +30,7 @@
     "remark-directive": "^4.0.0"
   },
   "devDependencies": {
-    "vite": "^8.3.6"
+    "vite": "^8.3.7"
   },
   "overrides": {
     "katex": "$katex"
