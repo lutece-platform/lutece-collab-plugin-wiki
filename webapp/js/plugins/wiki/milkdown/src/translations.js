@@ -137,6 +137,11 @@ export const translations = {
       connectionError: 'La connexion à l\'IA a été perdue, réessayez.',
     },
 
+    // Video Player
+    videoPlayer: {
+      resize: 'Glisser ou utiliser les flèches gauche et droite pour redimensionner, double-cliquer pour revenir à la taille d’origine',
+    },
+
     // File Upload
     fileUpload: {
       uploading: 'Téléchargement en cours',
@@ -298,6 +303,11 @@ export const translations = {
       limitReached: 'You have reached the number of AI requests for today.',
       error: 'The AI could not answer, try again.',
       connectionError: 'The connection to the AI was lost, try again.',
+    },
+
+    // Video Player
+    videoPlayer: {
+      resize: 'Drag or use the left and right arrows to resize, double-click to restore the original size',
     },
 
     // File Upload

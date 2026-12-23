@@ -5,6 +5,7 @@ import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { TextSelection } from '@milkdown/kit/prose/state';
 import { uploadWithProgress } from '../upload-progress.js';
 import { isHevcVideo } from './video-codec.js';
+import { createResizeHandle, parseRatio } from './video-resize.js';
 import directive from 'remark-directive';
 import { visit } from 'unist-util-visit';
 
@@ -39,14 +40,14 @@ export const videoNode = $node('video', () => ({
   marks: '',
   attrs: {
     src: { default: '' },
-    ratio: { default: 1 }
+    ratio: { default: null }
   },
   parseDOM: [
     {
       tag: 'div[data-video-container]',
       getAttrs: (dom) => ({
         src: dom.getAttribute('data-src') || '',
-        ratio: parseFloat(dom.getAttribute('data-ratio')) || 1
+        ratio: parseRatio(dom.getAttribute('data-ratio'))
       })
     }
   ],
@@ -54,7 +55,7 @@ export const videoNode = $node('video', () => ({
     const container = document.createElement('div');
     container.setAttribute('data-video-container', '');
     container.setAttribute('data-src', node.attrs.src);
-    container.setAttribute('data-ratio', node.attrs.ratio);
+    if (node.attrs.ratio) container.setAttribute('data-ratio', node.attrs.ratio);
     container.className = 'milkdown-video-container';
 
     const video = document.createElement('video');
@@ -81,7 +82,7 @@ export const videoNode = $node('video', () => ({
       if (node.type === 'leafDirective') {
         state.addNode(type, {
           src: node.attributes?.src || '',
-          ratio: node.attributes?.ratio ? parseFloat(node.attributes.ratio) : 1
+          ratio: parseRatio(node.attributes?.ratio)
         });
       } else if (node.type === 'html') {
         const value = node.value || '';
@@ -90,7 +91,7 @@ export const videoNode = $node('video', () => ({
         if (srcMatch) {
           state.addNode(type, {
             src: srcMatch[1],
-            ratio: ratioMatch ? parseFloat(ratioMatch[1]) : 1
+            ratio: parseRatio(ratioMatch?.[1])
           });
         }
       }
@@ -102,7 +103,7 @@ export const videoNode = $node('video', () => ({
       const attributes = {
         src: node.attrs.src
       };
-      if (node.attrs.ratio && node.attrs.ratio !== 1) {
+      if (node.attrs.ratio) {
         attributes.ratio = node.attrs.ratio.toString();
       }
 
@@ -205,119 +206,73 @@ export function createVideoUploadMenuItem(uploadHandlerRef, t) {
   };
 }
 
-export const videoNodeView = $view(videoNode, () => (node, view, getPos) => {
+/**
+ * Creates the view of a video in the editor: the player and its resize handle.
+ * @param {Object} t the translations
+ * @returns {Object} the Milkdown view plugin
+ */
+function createVideoNodeView(t) {
+  return $view(videoNode, () => (node, view, getPos) => {
     const container = document.createElement('div');
-    container.setAttribute('data-video-container', '');
-    container.setAttribute('data-src', node.attrs.src);
-    container.setAttribute('data-ratio', node.attrs.ratio);
     container.className = 'milkdown-video-container';
     container.contentEditable = 'false';
 
-    const wrapper = document.createElement('div');
-    wrapper.className = 'milkdown-video-wrapper';
+    const frame = document.createElement('div');
+    frame.className = 'milkdown-video-wrapper';
+    container.appendChild(frame);
 
     const video = document.createElement('video');
     video.src = node.attrs.src;
     video.controls = true;
     video.className = 'milkdown-video';
-    video.style.maxWidth = '100%';
+    frame.appendChild(video);
 
-    const onVideoLoad = () => {
-      const host = container.closest('.milkdown-video-container');
-      if (!host) return;
-
-      const maxWidth = host.getBoundingClientRect().width;
-      if (!maxWidth) return;
-
-      const height = video.videoHeight;
-      const width = video.videoWidth;
-      const transformedHeight = width < maxWidth ? height : maxWidth * (height / width);
-      const h = (transformedHeight * (node.attrs.ratio ?? 1)).toFixed(2);
-      video.dataset.origin = transformedHeight.toFixed(2);
-      video.dataset.height = h;
-      video.style.height = `${h}px`;
+    const showRatio = (ratio) => {
+      const width = ratio ? `${Math.round(ratio * 100)}%` : '';
+      frame.style.width = width;
+      frame.dataset.width = width;
+      frame.classList.toggle('is-resized', Boolean(ratio));
     };
-
-    video.addEventListener('loadedmetadata', onVideoLoad);
-
-    wrapper.appendChild(video);
-
-    const resizeHandle = document.createElement('div');
-    resizeHandle.className = 'milkdown-video-resize-handle';
-
-    const onResizeHandlePointerMove = (e) => {
-      e.preventDefault();
-      const top = video.getBoundingClientRect().top;
-      const height = e.clientY - top;
-      const h = Number(height < 100 ? 100 : height).toFixed(2);
-      video.dataset.height = h;
-      video.style.height = `${h}px`;
-    };
-
-    const onResizeHandlePointerUp = () => {
-      window.removeEventListener('pointermove', onResizeHandlePointerMove);
-      window.removeEventListener('pointerup', onResizeHandlePointerUp);
-
-      const originHeight = Number(video.dataset.origin);
-      const currentHeight = Number(video.dataset.height);
-      const ratio = Number.parseFloat(
-        Number(currentHeight / originHeight).toFixed(2)
-      );
-      if (Number.isNaN(ratio)) return;
-
+    const saveRatio = (ratio) => {
       const pos = getPos();
-      if (typeof pos === 'number') {
-        const tr = view.state.tr;
-        const newAttrs = {
-          ...node.attrs,
-          ratio: ratio
-        };
-        tr.setNodeMarkup(pos, null, newAttrs);
-        view.dispatch(tr);
+      if (view.state.doc.nodeAt(pos).attrs.ratio !== ratio) {
+        view.dispatch(view.state.tr.setNodeAttribute(pos, 'ratio', ratio));
       }
     };
 
-    const onResizeHandlePointerDown = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      window.addEventListener('pointermove', onResizeHandlePointerMove);
-      window.addEventListener('pointerup', onResizeHandlePointerUp);
-    };
+    const handle = createResizeHandle(frame, t.videoPlayer.resize, showRatio, saveRatio);
+    frame.appendChild(handle);
+    showRatio(node.attrs.ratio);
 
-    resizeHandle.addEventListener('pointerdown', onResizeHandlePointerDown);
-
-    wrapper.appendChild(resizeHandle);
-    container.appendChild(wrapper);
+    container.addEventListener('dragstart', (e) => {
+      if (frame.classList.contains('is-resizing')) e.preventDefault();
+    });
 
     return {
       dom: container,
-      update: (updatedNode) => {
-        if (updatedNode.type !== node.type) {
-          return false;
-        }
-        if (updatedNode.attrs.ratio !== node.attrs.ratio) {
-          const originHeight = Number(video.dataset.origin);
-          if (!isNaN(originHeight)) {
-            const h = (originHeight * updatedNode.attrs.ratio).toFixed(2);
-            video.dataset.height = h;
-            video.style.height = `${h}px`;
-          }
-        }
+      update: (updated) => {
+        if (updated.type !== node.type || updated.attrs.src !== node.attrs.src) return false;
+        showRatio(updated.attrs.ratio);
         return true;
       },
-      destroy: () => {
-        video.removeEventListener('loadedmetadata', onVideoLoad);
-        resizeHandle.removeEventListener('pointerdown', onResizeHandlePointerDown);
-      }
+      stopEvent: (e) => handle.contains(e.target) && e.type !== 'keydown',
+      ignoreMutation: () => true,
     };
-  }
-);
+  });
+}
 
-export const videoPlugin = [
-  videoRemarkPlugin,
-  videoDirectiveFilterPlugin,
-  videoNode,
-  videoNodeView,
-  insertVideoCommand,
-  videoInputRule
-].flat();
+/**
+ * Creates the plugins that add videos to the editor.
+ * @param {Object} t the translations
+ * @returns {Array} the Milkdown plugins
+ */
+export function createVideoPlugin(t) {
+  return [
+    videoRemarkPlugin,
+    videoDirectiveFilterPlugin,
+    videoNode,
+    createVideoNodeView(t),
+    insertVideoCommand,
+    videoInputRule
+  ].flat();
+}

@@ -1,43 +1,80 @@
 .milkdown-video-container {
-  position: relative;
   margin: 1rem 0;
-  overflow: visible;
-  display: inline-block;
+  user-select: none;
 }
 
 .milkdown-video-wrapper {
   position: relative;
   display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
 }
 
 .milkdown-video {
   display: block;
   max-width: 100%;
+  max-height: 70vh;
+}
+
+.milkdown-video-wrapper.is-resized .milkdown-video {
+  width: 100%;
+  max-height: none;
+}
+
+.milkdown .ProseMirror .milkdown-video-container.ProseMirror-selectednode {
+  outline: none;
+  background: none;
+}
+
+.milkdown-video-container.ProseMirror-selectednode .milkdown-video-wrapper,
+.milkdown-video-wrapper.is-resizing {
+  outline: 2px solid var(--crepe-color-primary);
 }
 
 .milkdown-video-resize-handle {
   position: absolute;
+  top: 0;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 8px;
-  background: var(--milkdown-primary, #3b82f6);
-  border-radius: 4px;
-  cursor: ns-resize;
+  right: -12px;
+  width: 24px;
+  cursor: ew-resize;
+  touch-action: none;
   opacity: 0;
   transition: opacity 0.2s;
 }
 
+.milkdown-video-resize-handle::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 32px);
+  left: 8px;
+  width: 8px;
+  height: 64px;
+  box-sizing: border-box;
+  border: 1px solid rgb(0 0 0 / 60%);
+  border-radius: 4px;
+  background: #fff;
+}
+
 .milkdown-video-container:hover .milkdown-video-resize-handle,
-.milkdown-video-container.ProseMirror-selectednode .milkdown-video-resize-handle {
-  opacity: 0.8;
+.milkdown-video-container.ProseMirror-selectednode .milkdown-video-resize-handle,
+.milkdown-video-wrapper.is-resizing .milkdown-video-resize-handle,
+.milkdown-video-resize-handle:focus-visible {
+  opacity: 1;
 }
 
-.milkdown-video-resize-handle:hover {
-  opacity: 1 !important;
+.milkdown-video-wrapper.is-resized.is-resizing::after {
+  content: attr(data-width);
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 14px;
 }
 
-.milkdown-video-container[contenteditable="false"] {
-  user-select: none;
+.ProseMirror[contenteditable="false"] .milkdown-video-resize-handle {
+  display: none;
 }

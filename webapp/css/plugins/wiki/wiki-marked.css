@@ -101,6 +101,10 @@
     border-radius: 8px;
     margin: 12px 0;
 }
+.wiki-markdown-content .wiki-video {
+    display: block;
+    max-height: 70vh;
+}
 .wiki-markdown-content code {
     font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
     font-size: 13px;
