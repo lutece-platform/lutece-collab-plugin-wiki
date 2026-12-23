@@ -4,6 +4,7 @@ import { clearTextInCurrentBlockCommand } from '@milkdown/preset-commonmark';
 import { InputRule } from '@milkdown/kit/prose/inputrules';
 import { TextSelection } from '@milkdown/kit/prose/state';
 import { uploadWithProgress } from '../upload-progress.js';
+import { isHevcVideo } from './video-codec.js';
 import directive from 'remark-directive';
 import { visit } from 'unist-util-visit';
 
@@ -152,6 +153,22 @@ export const videoInputRule = $inputRule((ctx) =>
   )
 );
 
+/**
+ * Wraps the upload handler to refuse the videos most browsers cannot show.
+ * @param {Object} uploadHandlerRef holds the upload handler (file, onProgress) => url
+ * @returns {{handler: Function}} the wrapped handler
+ */
+function playableOnly(uploadHandlerRef) {
+  return {
+    handler: async (file, onProgress) => {
+      if (await isHevcVideo(file)) {
+        throw Object.assign(new Error('HEVC video'), { code: 'videoCodec' });
+      }
+      return uploadHandlerRef.handler(file, onProgress);
+    },
+  };
+}
+
 export function createVideoUploadMenuItem(uploadHandlerRef, t) {
   return {
     label: t.blockEdit?.video || 'Video',
@@ -172,7 +189,7 @@ export function createVideoUploadMenuItem(uploadHandlerRef, t) {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        await uploadWithProgress(view, uploadHandlerRef, file, t, (tr, from, to, url) => {
+        await uploadWithProgress(view, playableOnly(uploadHandlerRef), file, t, (tr, from, to, url) => {
           const videoNodeType = schema.nodes.video;
           if (!videoNodeType) {
             return tr.insertText(`::video{src="${url}"}`, from, to);
