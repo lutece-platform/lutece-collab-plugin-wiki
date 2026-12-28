@@ -18,7 +18,8 @@ import fr.paris.lutece.plugins.wiki.service.merge.MergeBlocks;
 import fr.paris.lutece.plugins.wiki.service.security.WikiAccessControlService;
 import fr.paris.lutece.plugins.wiki.service.security.WikiUserPermissions;
 import fr.paris.lutece.portal.service.security.LuteceUser;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
  */
 public final class SuggestedRevisionService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String COMMENT_FROM_SUGGESTION = "Approved from suggestion #";
 
     private SuggestedRevisionService( )
@@ -260,7 +262,7 @@ public final class SuggestedRevisionService
         Revision parent = RevisionService.findById( s.getParentRevisionId( ) );
         if ( parent == null )
         {
-            AppLogService.error( "Suggested revision " + s.getId( ) + " references missing parent revision id " + s.getParentRevisionId( )
+            LOGGER.error( "Suggested revision " + s.getId( ) + " references missing parent revision id " + s.getParentRevisionId( )
                     + " — falling back to no-merge" );
             return List.of( );
         }

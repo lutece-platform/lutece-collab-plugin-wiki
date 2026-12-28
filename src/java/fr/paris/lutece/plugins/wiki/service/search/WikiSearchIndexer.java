@@ -61,10 +61,12 @@ import fr.paris.lutece.portal.service.message.SiteMessageException;
 import fr.paris.lutece.portal.service.search.IndexationService;
 import fr.paris.lutece.portal.service.search.SearchIndexer;
 import fr.paris.lutece.portal.service.search.SearchItem;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WikiSearchIndexer implements SearchIndexer
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     public static final String INDEXER_NAME = "WikiSearchIndexer";
     private static final String INDEXER_VERSION = "1.0.0";
     private static final String INDEXER_DESCRIPTION = "Wiki content indexer";
@@ -213,7 +215,7 @@ public class WikiSearchIndexer implements SearchIndexer
         }
         catch( IOException e )
         {
-            AppLogService.error( "{}{}", LOG_ERROR_INDEXING, item.getId( ), e );
+            LOGGER.error( "{}{}", LOG_ERROR_INDEXING, item.getId( ), e );
         }
     }
 

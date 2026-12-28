@@ -40,11 +40,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import fr.paris.lutece.plugins.wiki.business.item.WikiItemType;
 import fr.paris.lutece.portal.service.cache.AbstractCacheableService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @ApplicationScoped
 public class WikiCacheService extends AbstractCacheableService<String, Object>
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String CACHE_NAME = "wikiCacheService";
 
     private static final String KEY_SEPARATOR = ":";
@@ -110,7 +112,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                AppLogService.error( "WikiCacheService : error putting key {} in cache", key, e );
+                LOGGER.error( "The cache of the wiki cannot be written", e );
             }
         }
     }
@@ -129,7 +131,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                AppLogService.error( "WikiCacheService : error getting key {} from cache", key, e );
+                LOGGER.error( "The cache of the wiki cannot be read", e );
             }
         }
         return null;
@@ -149,7 +151,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                AppLogService.error( "WikiCacheService : error removing key {} from cache", key, e );
+                LOGGER.error( "The cache of the wiki cannot be cleared", e );
             }
         }
         return false;

@@ -42,7 +42,8 @@ import fr.paris.lutece.portal.service.rbac.Permission;
 import fr.paris.lutece.portal.service.rbac.ResourceIdService;
 import fr.paris.lutece.portal.service.rbac.ResourceType;
 import fr.paris.lutece.portal.service.rbac.ResourceTypeManager;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.ReferenceItem;
 import fr.paris.lutece.util.ReferenceList;
 
@@ -51,6 +52,7 @@ import java.util.Locale;
 
 public abstract class AbstractWikiResourceIdService extends ResourceIdService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String PROPERTY_LABEL_VIEW = "wiki.permission.label.view";
     private static final String PROPERTY_LABEL_EDIT = "wiki.permission.label.edit";
 
@@ -115,7 +117,7 @@ public abstract class AbstractWikiResourceIdService extends ResourceIdService
         }
         catch( NumberFormatException e )
         {
-            AppLogService.error( "Invalid {} id: {}", getWikiItemType( ).name( ).toLowerCase( ), strId, e );
+            LOGGER.debug( "The id of a {} is not a number", getWikiItemType( ).name( ).toLowerCase( ) );
             return "";
         }
     }

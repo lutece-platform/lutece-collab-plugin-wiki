@@ -24,7 +24,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.paris.lutece.plugins.mylutece.modules.users.business.AttributeMapping;
 import fr.paris.lutece.plugins.mylutece.modules.users.business.AttributeMappingHome;
 import fr.paris.lutece.portal.service.datastore.DatastoreService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Holds the value combinations the searchable provider attributes take in the user directory, and
@@ -43,6 +44,7 @@ import fr.paris.lutece.portal.service.util.AppLogService;
  */
 public final class WikiUserAttributeValuesService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String DATASTORE_KEY = "wiki.userAttributeValues.snapshot";
     private static final ObjectMapper MAPPER = new ObjectMapper( );
 
@@ -199,7 +201,7 @@ public final class WikiUserAttributeValuesService
 
         if ( listCombinations.isEmpty( ) )
         {
-            AppLogService.error( "The user directory returned no attribute value, keeping the previous ones" );
+            LOGGER.error( "The user directory returned no attribute value, keeping the previous ones" );
             return;
         }
 
@@ -308,7 +310,7 @@ public final class WikiUserAttributeValuesService
         }
         catch( Exception e )
         {
-            AppLogService.error( "Unreadable user attribute value snapshot, ignoring it", e );
+            LOGGER.error( "Unreadable user attribute value snapshot, ignoring it", e );
             return new Snapshot( new ArrayList<>( ), new ArrayList<>( ) );
         }
     }
@@ -330,7 +332,7 @@ public final class WikiUserAttributeValuesService
         }
         catch( Exception e )
         {
-            AppLogService.error( "Could not store the user attribute values", e );
+            LOGGER.error( "Could not store the user attribute values", e );
         }
     }
 

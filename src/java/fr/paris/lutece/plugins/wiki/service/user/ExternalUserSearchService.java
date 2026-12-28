@@ -45,7 +45,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import fr.paris.lutece.plugins.mylutece.service.search.MyLuteceSearchUser;
 import fr.paris.lutece.plugins.mylutece.service.search.IUserSearchProvider;
 import fr.paris.lutece.plugins.mylutece.modules.users.service.MyLuteceUserSearchService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.ReferenceList;
 
 /**
@@ -54,6 +55,7 @@ import fr.paris.lutece.util.ReferenceList;
 @ApplicationScoped
 public class ExternalUserSearchService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private boolean _bIsAvailable;
 
     ExternalUserSearchService( )
@@ -68,11 +70,11 @@ public class ExternalUserSearchService
         {
             IUserSearchProvider provider = MyLuteceUserSearchService.getInstance( );
             bAvailable = provider != null;
-            AppLogService.info( "Using user provider: {}", provider != null ? provider.getClass( ).getName( ) : "none" );
+            LOGGER.info( "Using user provider: {}", provider != null ? provider.getClass( ).getName( ) : "none" );
         }
         catch( Exception e )
         {
-            AppLogService.error( "Error checking if user provider is available", e );
+            LOGGER.error( "Error checking if user provider is available", e );
         }
         _bIsAvailable = bAvailable;
     }
@@ -125,12 +127,12 @@ public class ExternalUserSearchService
             }
             else
             {
-                AppLogService.error( "No user info provider configured for mylutece-users" );
+                LOGGER.error( "No user info provider configured for mylutece-users" );
             }
         }
         catch( Exception e )
         {
-            AppLogService.error( "Error while searching for external users", e );
+            LOGGER.error( "Error while searching for external users", e );
         }
 
         return new ArrayList<>( );
@@ -170,7 +172,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            AppLogService.error( "Error while getting user by provider user ID", e );
+            LOGGER.error( "Error while getting user by provider user ID", e );
         }
 
         return null;
@@ -203,7 +205,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            AppLogService.error( "Error while getting the values of attributes " + listAttributeNames, e );
+            LOGGER.error( "Error while getting the values of attributes " + listAttributeNames, e );
         }
 
         return new ArrayList<>( );
@@ -234,7 +236,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            AppLogService.error( "Error while getting users by provider user IDs", e );
+            LOGGER.error( "Error while getting users by provider user IDs", e );
         }
 
         return new ArrayList<>( );

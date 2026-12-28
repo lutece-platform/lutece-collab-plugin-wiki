@@ -47,12 +47,14 @@ import fr.paris.lutece.portal.service.file.FileService;
 import fr.paris.lutece.portal.service.file.IFileRBACService;
 import fr.paris.lutece.portal.service.security.LuteceUser;
 import fr.paris.lutece.portal.service.security.UserNotSignedException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @ApplicationScoped
 @Named( "wiki.wikiFileRBACService" )
 public class WikiFileRBACService implements IFileRBACService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final long serialVersionUID = 1L;
 
     private static final String MESSAGE_UNAUTHORIZED = "Unauthorized access to wiki file";
@@ -70,7 +72,7 @@ public class WikiFileRBACService implements IFileRBACService
 
         if ( strResourceId == null || strResourceId.isEmpty( ) )
         {
-            AppLogService.error( MESSAGE_MISSING_RESOURCE_ID );
+            LOGGER.debug( MESSAGE_MISSING_RESOURCE_ID );
             throw new AccessDeniedException( MESSAGE_UNAUTHORIZED );
         }
 
@@ -81,7 +83,7 @@ public class WikiFileRBACService implements IFileRBACService
         }
         catch( NumberFormatException e )
         {
-            AppLogService.error( "{}{}", MESSAGE_INVALID_RESOURCE_ID, strResourceId, e );
+            LOGGER.debug( MESSAGE_INVALID_RESOURCE_ID );
             throw new AccessDeniedException( MESSAGE_UNAUTHORIZED );
         }
 
@@ -89,7 +91,7 @@ public class WikiFileRBACService implements IFileRBACService
 
         if ( item == null )
         {
-            AppLogService.error( "{}{}", MESSAGE_ITEM_NOT_FOUND, nItemId );
+            LOGGER.debug( "{}{}", MESSAGE_ITEM_NOT_FOUND, nItemId );
             throw new AccessDeniedException( MESSAGE_UNAUTHORIZED );
         }
 

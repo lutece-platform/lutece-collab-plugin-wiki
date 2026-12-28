@@ -77,12 +77,14 @@ import fr.paris.lutece.portal.service.search.SearchItem;
 import fr.paris.lutece.portal.service.search.SearchResult;
 import fr.paris.lutece.portal.service.security.LuteceUser;
 import fr.paris.lutece.portal.service.security.SecurityService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 
 @ApplicationScoped
 public class WikiSearchEngine implements SearchEngine
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     private static final String PROPERTY_ANALYZER_CLASS_NAME = "search.lucene.analyser.className";
     private static final String PROPERTY_FUZZY_ENABLED = "wiki.search.fuzzy.enabled";
@@ -167,7 +169,7 @@ public class WikiSearchEngine implements SearchEngine
         }
         catch( IOException | org.apache.lucene.queryparser.classic.ParseException e )
         {
-            AppLogService.error( ERROR_SEARCHING_WIKI, e );
+            LOGGER.error( "{}: {}", ERROR_SEARCHING_WIKI, e.getClass( ).getSimpleName( ) );
         }
 
         return listResults;
@@ -340,7 +342,7 @@ public class WikiSearchEngine implements SearchEngine
             }
             catch( ParseException e )
             {
-                AppLogService.error( "{}{}", ERROR_PARSING_DATE, result.getId( ), e );
+                LOGGER.error( "{}{}", ERROR_PARSING_DATE, result.getId( ), e );
             }
         }
     }
@@ -385,7 +387,7 @@ public class WikiSearchEngine implements SearchEngine
             }
             catch( IOException | InvalidTokenOffsetsException | RuntimeException e )
             {
-                AppLogService.error( ERROR_HIGHLIGHTING, e );
+                LOGGER.error( ERROR_HIGHLIGHTING, e );
                 result.setSummary( getTruncatedContent( content ) );
             }
         }
@@ -579,7 +581,7 @@ public class WikiSearchEngine implements SearchEngine
             }
             catch( ClassNotFoundException | InstantiationException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e )
             {
-                AppLogService.error( ERROR_CREATING_ANALYZER, e );
+                LOGGER.error( ERROR_CREATING_ANALYZER, e );
             }
         }
 
