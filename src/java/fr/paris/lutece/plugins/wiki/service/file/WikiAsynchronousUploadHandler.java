@@ -33,6 +33,9 @@
  */
 package fr.paris.lutece.plugins.wiki.service.file;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -59,12 +62,12 @@ import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.security.LuteceUser;
 import fr.paris.lutece.portal.service.security.SecurityService;
 import fr.paris.lutece.portal.service.upload.MultipartItem;
-import fr.paris.lutece.portal.service.util.AppLogService;
 import fr.paris.lutece.portal.web.upload.IAsynchronousUploadHandler2;
 
 @ApplicationScoped
 public class WikiAsynchronousUploadHandler implements IAsynchronousUploadHandler2
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     @Inject
     @Named( "wiki.fileStoreServiceProvider" )
     private IFileStoreServiceProvider _fileStoreProvider;
@@ -175,7 +178,7 @@ public class WikiAsynchronousUploadHandler implements IAsynchronousUploadHandler
                 }
                 catch( FileServiceException e )
                 {
-                    AppLogService.error( "{}{}", ERROR_MESSAGE_FAILED_STORE_FILE, fileItem.getName( ), e );
+                    LOGGER.error( "A file of the wiki item {} was not stored", nItemId, e );
                     allSuccess = false;
                     fileResult.put( JSON_KEY_ERROR, ERROR_MESSAGE_FAILED_STORE_FILE + fileItem.getName( ) );
                     uploadedFiles.add( fileResult );
