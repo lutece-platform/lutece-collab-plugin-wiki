@@ -132,7 +132,8 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            LOGGER.error( "Error while searching for external users", e );
+            // the message of the directory may quote the name or the e-mail address searched
+            LOGGER.error( "Error while searching for external users: {}", e.getClass( ).getName( ) );
         }
 
         return new ArrayList<>( );
@@ -172,7 +173,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            LOGGER.error( "Error while getting user by provider user ID", e );
+            LOGGER.error( "Error while getting user by provider user ID: {}", e.getClass( ).getName( ) );
         }
 
         return null;
@@ -205,7 +206,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            LOGGER.error( "Error while getting the values of attributes " + listAttributeNames, e );
+            LOGGER.error( "Error while getting the values of attributes {}: {}", listAttributeNames, e.getClass( ).getName( ) );
         }
 
         return new ArrayList<>( );
@@ -236,7 +237,7 @@ public class ExternalUserSearchService
         }
         catch( Exception e )
         {
-            LOGGER.error( "Error while getting users by provider user IDs", e );
+            LOGGER.error( "Error while getting users by provider user IDs: {}", e.getClass( ).getName( ) );
         }
 
         return new ArrayList<>( );
