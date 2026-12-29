@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.wiki.service.search;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
@@ -85,6 +86,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
 public class WikiSearchEngine implements SearchEngine
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog SEARCH_ERRORS = new RepeatedErrorLog( LOGGER );
 
     private static final String PROPERTY_ANALYZER_CLASS_NAME = "search.lucene.analyser.className";
     private static final String PROPERTY_FUZZY_ENABLED = "wiki.search.fuzzy.enabled";
@@ -167,9 +169,14 @@ public class WikiSearchEngine implements SearchEngine
                 }
             }
         }
-        catch( IOException | org.apache.lucene.queryparser.classic.ParseException e )
+        catch( org.apache.lucene.queryparser.classic.ParseException e )
         {
-            LOGGER.error( "{}: {}", ERROR_SEARCHING_WIKI, e.getClass( ).getSimpleName( ) );
+            // what the visitor typed is not a query of Lucene
+            LOGGER.debug( "The text searched in the wiki is not a valid query" );
+        }
+        catch( IOException e )
+        {
+            SEARCH_ERRORS.error( "search", ERROR_SEARCHING_WIKI, e );
         }
 
         return listResults;
@@ -342,7 +349,7 @@ public class WikiSearchEngine implements SearchEngine
             }
             catch( ParseException e )
             {
-                LOGGER.error( "{}{}", ERROR_PARSING_DATE, result.getId( ), e );
+                SEARCH_ERRORS.warnWithoutException( "date", ERROR_PARSING_DATE + result.getId( ) );
             }
         }
     }
@@ -387,7 +394,7 @@ public class WikiSearchEngine implements SearchEngine
             }
             catch( IOException | InvalidTokenOffsetsException | RuntimeException e )
             {
-                LOGGER.error( ERROR_HIGHLIGHTING, e );
+                SEARCH_ERRORS.errorWithoutMessages( "highlight", ERROR_HIGHLIGHTING, e );
                 result.setSummary( getTruncatedContent( content ) );
             }
         }

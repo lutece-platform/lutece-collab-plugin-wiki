@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.wiki.service.cache;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import javax.cache.CacheException;
 
 import jakarta.annotation.PostConstruct;
@@ -47,6 +48,7 @@ import org.apache.logging.log4j.Logger;
 public class WikiCacheService extends AbstractCacheableService<String, Object>
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog CACHE_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final String CACHE_NAME = "wikiCacheService";
 
     private static final String KEY_SEPARATOR = ":";
@@ -112,7 +114,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                LOGGER.error( "The cache of the wiki cannot be written", e );
+                CACHE_ERRORS.error( "put", "The cache of the wiki cannot be written, the database is used", e );
             }
         }
     }
@@ -131,7 +133,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                LOGGER.error( "The cache of the wiki cannot be read", e );
+                CACHE_ERRORS.error( "get", "The cache of the wiki cannot be read, the database is used", e );
             }
         }
         return null;
@@ -151,7 +153,7 @@ public class WikiCacheService extends AbstractCacheableService<String, Object>
             }
             catch( CacheException | IllegalStateException e )
             {
-                LOGGER.error( "The cache of the wiki cannot be cleared", e );
+                CACHE_ERRORS.error( "remove", "An item cannot be removed from the cache of the wiki, the other instances may keep a stale value", e );
             }
         }
         return false;
