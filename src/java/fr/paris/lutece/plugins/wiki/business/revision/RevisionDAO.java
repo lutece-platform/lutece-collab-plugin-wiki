@@ -56,10 +56,10 @@ public class RevisionDAO implements IRevisionDAO
 {
     private static final String SQL_QUERY_SELECT = "SELECT id_revision, entity_id, revision_number, title, description, content, comment, author, date_creation, is_current FROM wiki_revision WHERE id_revision = ?";
     private static final String SQL_QUERY_INSERT = "INSERT INTO wiki_revision ( entity_id, revision_number, title, description, content, comment, author, date_creation, is_current ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ? ) ";
-    private static final String SQL_QUERY_SELECT_CURRENT = "SELECT id_revision, entity_id, revision_number, title, description, content, comment, author, date_creation, is_current FROM wiki_revision WHERE entity_id = ? AND is_current = TRUE";
+    private static final String SQL_QUERY_SELECT_CURRENT = "SELECT id_revision, entity_id, revision_number, title, description, content, comment, author, date_creation, is_current FROM wiki_revision WHERE entity_id = ? AND is_current = ?";
     private static final String SQL_QUERY_SELECT_BY_ENTITY = "SELECT id_revision, entity_id, revision_number, title, description, content, comment, author, date_creation, is_current FROM wiki_revision WHERE entity_id = ? ORDER BY revision_number DESC";
     private static final String SQL_QUERY_MAX_REVISION_NUMBER = "SELECT MAX(revision_number) FROM wiki_revision WHERE entity_id = ?";
-    private static final String SQL_QUERY_SET_ALL_NOT_CURRENT = "UPDATE wiki_revision SET is_current = FALSE WHERE entity_id = ?";
+    private static final String SQL_QUERY_SET_ALL_NOT_CURRENT = "UPDATE wiki_revision SET is_current = ? WHERE entity_id = ?";
 
     /**
      * {@inheritDoc }
@@ -117,6 +117,7 @@ public class RevisionDAO implements IRevisionDAO
         try ( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_SELECT_CURRENT, plugin ) )
         {
             daoUtil.setInt( 1, nEntityId );
+            daoUtil.setBoolean( 2, true );
             daoUtil.executeQuery( );
 
             if ( daoUtil.next( ) )
@@ -200,7 +201,8 @@ public class RevisionDAO implements IRevisionDAO
     {
         try ( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_SET_ALL_NOT_CURRENT, plugin ) )
         {
-            daoUtil.setInt( 1, nEntityId );
+            daoUtil.setBoolean( 1, false );
+            daoUtil.setInt( 2, nEntityId );
             daoUtil.executeUpdate( );
         }
     }

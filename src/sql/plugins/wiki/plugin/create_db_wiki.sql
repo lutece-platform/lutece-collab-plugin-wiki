@@ -2,6 +2,7 @@
 -- changeset wiki:create_db_wiki.sql
 -- preconditions onFail:MARK_RAN onError:WARN
 
+-- The tables use the character set of the database: on MariaDB and MySQL it must be utf8mb4 to store the emoticons
 CREATE TABLE wiki_item (
     id_item INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(100) NOT NULL,
@@ -9,17 +10,18 @@ CREATE TABLE wiki_item (
     is_published BOOLEAN DEFAULT FALSE,
     view_role VARCHAR(100) DEFAULT 'none',
     edit_role VARCHAR(100) DEFAULT 'none',
-    item_type ENUM('space', 'category', 'book', 'chapter', 'page') NOT NULL,
+    item_type VARCHAR(20) NOT NULL,
     id_parent INT,
     item_order INT DEFAULT 0,
     date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    date_modification TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_code (code),
-    INDEX idx_item_type (item_type),
-    INDEX idx_parent_type (id_parent, item_type),
-    INDEX idx_parent_order (id_parent, item_order),
+    date_modification TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_code UNIQUE (code),
+    CONSTRAINT ck_wiki_item_type CHECK (item_type IN ('space', 'category', 'book', 'chapter', 'page')),
     CONSTRAINT fk_item_parent FOREIGN KEY (id_parent) REFERENCES wiki_item(id_item) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_item_type ON wiki_item (item_type);
+CREATE INDEX idx_parent_type ON wiki_item (id_parent, item_type);
+CREATE INDEX idx_parent_order ON wiki_item (id_parent, item_order);
 
 -- Revision table
 CREATE TABLE wiki_revision (
@@ -28,16 +30,16 @@ CREATE TABLE wiki_revision (
     revision_number INT NOT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
-    content MEDIUMTEXT,
+    content LONG VARCHAR,
     comment VARCHAR(500),
     author VARCHAR(100),
     date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_current BOOLEAN DEFAULT FALSE,
-    UNIQUE KEY uk_entity_revision (entity_id, revision_number),
-    INDEX idx_entity_current (entity_id, is_current),
-    INDEX idx_date_creation (date_creation DESC),
+    CONSTRAINT uk_entity_revision UNIQUE (entity_id, revision_number),
     CONSTRAINT fk_revision_entity FOREIGN KEY (entity_id) REFERENCES wiki_item(id_item) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_entity_current ON wiki_revision (entity_id, is_current);
+CREATE INDEX idx_date_creation ON wiki_revision (date_creation DESC);
 
 -- User permissions table
 CREATE TABLE wiki_item_user_permission (
@@ -47,11 +49,11 @@ CREATE TABLE wiki_item_user_permission (
     user_display_name VARCHAR(255) NOT NULL,
     permission_type VARCHAR(10) NOT NULL,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_item_user_permission (id_item, user_guid, permission_type),
-    INDEX idx_item_permission (id_item, permission_type),
-    INDEX idx_user_permission (user_guid, permission_type),
+    CONSTRAINT uk_item_user_permission UNIQUE (id_item, user_guid, permission_type),
     CONSTRAINT fk_permission_item FOREIGN KEY (id_item) REFERENCES wiki_item(id_item) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_item_permission ON wiki_item_user_permission (id_item, permission_type);
+CREATE INDEX idx_user_permission ON wiki_item_user_permission (user_guid, permission_type);
 
 -- Suggested revisions (proposed by users without edit rights, awaiting approval)
 CREATE TABLE wiki_suggested_revision (
@@ -60,7 +62,7 @@ CREATE TABLE wiki_suggested_revision (
     id_parent_revision INT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
-    content MEDIUMTEXT,
+    content LONG VARCHAR,
     comment VARCHAR(500),
     author VARCHAR(100),
     author_guid VARCHAR(255),
@@ -69,11 +71,11 @@ CREATE TABLE wiki_suggested_revision (
     reviewer VARCHAR(100),
     date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     date_review TIMESTAMP NULL,
-    INDEX idx_suggestion_entity_status (entity_id, status),
-    INDEX idx_suggestion_status (status),
-    INDEX idx_suggestion_author (author_guid),
     CONSTRAINT fk_suggestion_entity FOREIGN KEY (entity_id) REFERENCES wiki_item(id_item) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_suggestion_entity_status ON wiki_suggested_revision (entity_id, status);
+CREATE INDEX idx_suggestion_status ON wiki_suggested_revision (status);
+CREATE INDEX idx_suggestion_author ON wiki_suggested_revision (author_guid);
 
 
 
@@ -89,8 +91,8 @@ CREATE TABLE IF NOT EXISTS wiki_item_attribute_permission (
     attribute_label VARCHAR(255) NOT NULL,
     permission_type VARCHAR(10) NOT NULL,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_item_attribute_permission (id_item, attribute_name, attribute_value, permission_type),
-    INDEX idx_item_attribute_permission (id_item, permission_type),
-    INDEX idx_attribute_permission (attribute_name, attribute_value, permission_type),
+    CONSTRAINT uk_item_attribute_permission UNIQUE (id_item, attribute_name, attribute_value, permission_type),
     CONSTRAINT fk_attribute_permission_item FOREIGN KEY (id_item) REFERENCES wiki_item(id_item) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_item_attribute_permission ON wiki_item_attribute_permission (id_item, permission_type);
+CREATE INDEX idx_attribute_permission ON wiki_item_attribute_permission (attribute_name, attribute_value, permission_type);

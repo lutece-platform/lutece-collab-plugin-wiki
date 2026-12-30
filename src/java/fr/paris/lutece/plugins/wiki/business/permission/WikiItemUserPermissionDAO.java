@@ -22,7 +22,7 @@ public class WikiItemUserPermissionDAO implements IWikiItemUserPermissionDAO
 {
     private static final String COLUMNS = "id_item, user_guid, user_display_name, permission_type";
 
-    private static final String SQL_QUERY_INSERT = "INSERT IGNORE INTO wiki_item_user_permission ( id_item, user_guid, user_display_name, permission_type ) VALUES ( ?, ?, ?, ? )";
+    private static final String SQL_QUERY_INSERT = "INSERT INTO wiki_item_user_permission ( id_item, user_guid, user_display_name, permission_type ) VALUES ( ?, ?, ?, ? )";
     private static final String SQL_QUERY_DELETE = "DELETE FROM wiki_item_user_permission WHERE id_item = ? AND user_guid = ? AND permission_type = ?";
     private static final String SQL_QUERY_SELECT_BY_ITEM_AND_TYPE = "SELECT " + COLUMNS
             + " FROM wiki_item_user_permission WHERE id_item = ? AND permission_type = ? ORDER BY user_display_name";
@@ -41,7 +41,8 @@ public class WikiItemUserPermissionDAO implements IWikiItemUserPermissionDAO
             daoUtil.setString( nIndex++, permission.getUserGuid( ) );
             daoUtil.setString( nIndex++, permission.getUserDisplayName( ) );
             daoUtil.setString( nIndex, permission.getPermissionType( ) );
-            daoUtil.executeUpdate( );
+            // A permission already granted is left as it is: the unique key of the table refuses the second row
+            daoUtil.executeUpdateUnlessConstraintViolation( );
         }
     }
 
